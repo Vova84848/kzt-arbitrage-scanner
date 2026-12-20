@@ -1,0 +1,105 @@
+{
+  "name": "playerok",
+  "displayName": "Playerok",
+  "baseUrl": "https://playerok.com",
+  "description": "Playerok Steam top-up seller offers via GraphQL API or rendered catalog cards (supports `api-anything login playerok.com` and `api-anything heal playerok listSteamItems`).",
+  "operations": [
+    {
+      "name": "listSteamItems",
+      "description": "Fetch seller offers from Playerok GraphQL endpoint for Steam top-up category.",
+      "request": {
+        "method": "POST",
+        "url": "https://playerok.com/graphql",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "origin": "https://playerok.com",
+          "referer": "https://playerok.com/apps/steam/popolnenie",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        },
+        "body": "{\"query\":\"query GetSteamItems($filter: ItemFilter, $pagination: Pagination) { items(filter: $filter, pagination: $pagination) { edges { node { id slug name price rawPrice status user { id username } } } } }\",\"variables\":{\"filter\":{\"gameCategorySlug\":\"{categorySlug}\",\"status\":[\"APPROVED\"]},\"pagination\":{\"first\":48}}}"
+      },
+      "slots": [
+        {
+          "param": "categorySlug",
+          "at": [
+            "body:variables.filter.gameCategorySlug"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://playerok.com/apps/steam/popolnenie"
+      },
+      "match": {
+        "method": "POST",
+        "host": "playerok.com",
+        "path": "/graphql"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/json",
+        "extract": "data.items.edges",
+        "pick": [
+          "node.id",
+          "node.slug",
+          "node.name",
+          "node.price",
+          "node.rawPrice",
+          "node.status",
+          "node.user.username"
+        ]
+      },
+      "params": [
+        {
+          "name": "categorySlug",
+          "type": "string",
+          "required": false,
+          "default": "steam-popolnenie",
+          "description": "Playerok gameCategorySlug for Steam top-ups"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    },
+    {
+      "name": "listSteamPage",
+      "description": "Read rendered Playerok Steam top-up product cards via browser-backed HTML extraction.",
+      "request": {
+        "method": "GET",
+        "url": "https://playerok.com/apps/steam/popolnenie",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [],
+      "volatile": [],
+      "trigger": {
+        "url": "https://playerok.com/apps/steam/popolnenie"
+      },
+      "match": {
+        "method": "GET",
+        "host": "playerok.com",
+        "path": "/apps/steam/popolnenie"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=utf-8",
+        "html": {
+          "items": "a[href*=\"/products/\"]",
+          "fields": {
+            "url": "@href",
+            "text": ""
+          }
+        }
+      },
+      "params": [],
+      "readOnly": true,
+      "minTier": 2,
+      "learnedLoggedIn": false
+    }
+  ]
+}

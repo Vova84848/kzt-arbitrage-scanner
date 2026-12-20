@@ -1,0 +1,185 @@
+{
+  "name": "funpay",
+  "displayName": "FunPay",
+  "baseUrl": "https://funpay.com",
+  "description": "FunPay Steam currency top-up offers in native RUB (via cy=rub cookie) and single-offer availability check.",
+  "operations": [
+    {
+      "name": "listTopUpOffers",
+      "description": "List Steam top-up offers from a FunPay lot category page (default 1086) in RUB.",
+      "request": {
+        "method": "GET",
+        "url": "https://funpay.com/lots/%7BlotId%7D/",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+          "cookie": "cy=rub",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "lotId",
+          "at": [
+            "path:1"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://funpay.com/lots/{lotId}/"
+      },
+      "match": {
+        "method": "GET",
+        "host": "funpay.com",
+        "path": "/lots/*/"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=utf-8",
+        "html": {
+          "items": "a.tc-item[data-f-currency=\"kzt\"]",
+          "fields": {
+            "url": "@href",
+            "currency": "@data-f-currency",
+            "description": ".tc-desc-text",
+            "priceText": ".tc-price",
+            "priceDataS": ".tc-price@data-s",
+            "unit": ".tc-price .unit",
+            "seller": ".media-user-name",
+            "stock": ".tc-amount"
+          }
+        }
+      },
+      "params": [
+        {
+          "name": "lotId",
+          "type": "string",
+          "required": false,
+          "default": "1086",
+          "description": "FunPay lot category ID (1086 = Пополнение Steam - любая валюта)",
+          "pattern": "\\d+"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    },
+    {
+      "name": "listAllTopUpOffers",
+      "description": "List all currency rows from a FunPay lot category page (used when currencies != ['kzt']).",
+      "request": {
+        "method": "GET",
+        "url": "https://funpay.com/lots/%7BlotId%7D/",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+          "cookie": "cy=rub",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "lotId",
+          "at": [
+            "path:1"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://funpay.com/lots/{lotId}/"
+      },
+      "match": {
+        "method": "GET",
+        "host": "funpay.com",
+        "path": "/lots/*/"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=utf-8",
+        "html": {
+          "items": "a.tc-item",
+          "fields": {
+            "url": "@href",
+            "currency": "@data-f-currency",
+            "description": ".tc-desc-text",
+            "priceText": ".tc-price",
+            "priceDataS": ".tc-price@data-s",
+            "unit": ".tc-price .unit",
+            "seller": ".media-user-name",
+            "stock": ".tc-amount"
+          }
+        }
+      },
+      "params": [
+        {
+          "name": "lotId",
+          "type": "string",
+          "required": false,
+          "default": "1086",
+          "description": "FunPay lot category ID",
+          "pattern": "\\d+"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    },
+    {
+      "name": "getOffer",
+      "description": "Fetch a single FunPay offer page by ID to verify it is still active.",
+      "request": {
+        "method": "GET",
+        "url": "https://funpay.com/lots/offer?id=%7BofferId%7D",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+          "cookie": "cy=rub",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "offerId",
+          "at": [
+            "query:id"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://funpay.com/lots/offer?id={offerId}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "funpay.com",
+        "path": "/lots/offer"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=utf-8",
+        "html": {
+          "items": "body",
+          "fields": {
+            "title": "h1",
+            "seller": ".media-user-name",
+            "price": ".param-item .text-bold"
+          }
+        }
+      },
+      "params": [
+        {
+          "name": "offerId",
+          "type": "string",
+          "required": true,
+          "description": "Numeric FunPay offer ID",
+          "pattern": "\\d+"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}

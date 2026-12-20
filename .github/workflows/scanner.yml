@@ -1,0 +1,65 @@
+name: KZT Super-Anomaly Scanner
+
+on:
+  schedule:
+    # Runs automatically every 10 minutes (24/7).
+    # For a public repo, GitHub Actions minutes are unlimited.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      send_startup_ping:
+        description: "Отправить тестовое сообщение в Telegram о работе сканера"
+        type: boolean
+        default: true
+
+concurrency:
+  group: kzt-arbitrage-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements-bot.txt"
+
+      - name: Install lightweight dependencies
+        run: pip install -r requirements-bot.txt
+
+      - name: Restore scan history (dedup & price tracking)
+        uses: actions/cache/restore@v4
+        with:
+          path: scan_history.json
+          key: scanner-history-${{ github.run_id }}
+          restore-keys: |
+            scanner-history-
+
+      - name: Run super-anomaly scan
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REFERENCE_RATE_MODE: auto
+          RATE_MODE: both
+          REQUIRE_POSITIVE_FIXED_EDGE: "1"
+          ANOMALY_ONLY_NOTIFICATIONS: "1"
+          ANOMALY_ALERT_SCORE: "65"
+          MIN_ROI_PERCENT: "15"
+          MIN_PROFIT_RUB: "250"
+          NOTIFY_ON_STARTUP: ${{ (github.event_name == 'workflow_dispatch' && inputs.send_startup_ping) && '1' || '0' }}
+        run: python bot_run.py --once
+
+      - name: Save updated scan history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: scan_history.json
+          key: scanner-history-${{ github.run_id }}

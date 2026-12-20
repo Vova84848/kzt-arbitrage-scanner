@@ -1,0 +1,108 @@
+{
+  "name": "ggsel",
+  "displayName": "GGsel",
+  "baseUrl": "https://ggsel.net",
+  "description": "GGsel Steam KZT catalog parsed from embedded React-Query state (supports browser-tier fallback and `api-anything login ggsel.net`).",
+  "operations": [
+    {
+      "name": "listCatalog",
+      "description": "Fetch GGsel catalog React-Query state for a category slug (e.g. steam-kazakhstan-kzt).",
+      "request": {
+        "method": "GET",
+        "url": "https://ggsel.net/en/catalog/%7Bslug%7D",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "slug",
+          "at": [
+            "path:2"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://ggsel.net/en/catalog/{slug}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "ggsel.net",
+        "path": "/en/catalog/*"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "text/html; charset=utf-8",
+        "embedded": {
+          "regex": "window\\[\"__RQ_R_[^\"]+\"\\]\\.push\\((\\{)(?=[^<]*?\"id_goods\")"
+        }
+      },
+      "params": [
+        {
+          "name": "slug",
+          "type": "string",
+          "required": false,
+          "default": "steam-kazakhstan-kzt",
+          "description": "GGsel catalog category slug"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    },
+    {
+      "name": "getProduct",
+      "description": "Check whether a GGsel product page exists and is active.",
+      "request": {
+        "method": "GET",
+        "url": "https://ggsel.net/en/catalog/product/%7BproductSlug%7D",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "ru-RU,ru;q=0.9,en-US;q=0.8",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productSlug",
+          "at": [
+            "path:3"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://ggsel.net/en/catalog/product/{productSlug}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "ggsel.net",
+        "path": "/en/catalog/product/*"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=utf-8",
+        "html": {
+          "items": "body",
+          "fields": {
+            "title": "h1"
+          }
+        }
+      },
+      "params": [
+        {
+          "name": "productSlug",
+          "type": "string",
+          "required": true,
+          "description": "GGsel product ID or slug"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}

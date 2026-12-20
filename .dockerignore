@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.env
+opportunities.json
+opportunities.csv
+scan_history.json
+tests/
+bench.py
+*.bat

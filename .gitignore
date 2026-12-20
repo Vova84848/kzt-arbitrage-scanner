@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+opportunities.json
+opportunities.csv
+scan_history.json
+kerit_deploy.zip
+.venv/
+venv/

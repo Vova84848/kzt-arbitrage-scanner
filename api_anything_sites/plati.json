@@ -1,0 +1,133 @@
+{
+  "name": "plati",
+  "displayName": "Plati.Market",
+  "baseUrl": "https://plati.market",
+  "description": "Plati.market product search and Digiseller product verification/pricing.",
+  "operations": [
+    {
+      "name": "searchOffers",
+      "description": "Search Plati.market offers by keyword query via search.ashx JSON API.",
+      "request": {
+        "method": "GET",
+        "url": "https://plati.market/api/search.ashx?query=%7Bquery%7D&pagesize=%7Bpagesize%7D&pagenum=1&response=json",
+        "headers": {
+          "accept": "application/json",
+          "accept-language": "ru-RU,ru;q=0.9",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "query",
+          "at": [
+            "query:query"
+          ]
+        },
+        {
+          "param": "pagesize",
+          "at": [
+            "query:pagesize"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://plati.market/api/search.ashx?query={query}&pagesize={pagesize}&pagenum=1&response=json"
+      },
+      "match": {
+        "method": "GET",
+        "host": "plati.market",
+        "path": "/api/search.ashx"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/json",
+        "extract": "items",
+        "pick": [
+          "id",
+          "name",
+          "url",
+          "seller_name",
+          "price_rur"
+        ]
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "description": "Search query such as 'steam kzt' or 'steam тенге'"
+        },
+        {
+          "name": "pagesize",
+          "type": "string",
+          "required": false,
+          "default": "40",
+          "description": "Results per page",
+          "pattern": "\\d+"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    },
+    {
+      "name": "getProduct",
+      "description": "Fetch verified product details, availability, unit rate, and seller from Digiseller public API.",
+      "request": {
+        "method": "GET",
+        "url": "https://api.digiseller.com/api/products/%7BproductId%7D/data?currency=RUR&lang=ru-RU",
+        "headers": {
+          "accept": "application/json",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productId",
+          "at": [
+            "path:2"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://api.digiseller.com/api/products/{productId}/data?currency=RUR&lang=ru-RU"
+      },
+      "match": {
+        "method": "GET",
+        "host": "api.digiseller.com",
+        "path": "/api/products/*/data"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/json",
+        "extract": "product",
+        "pick": [
+          "id",
+          "name",
+          "price",
+          "currency",
+          "card_url",
+          "collection",
+          "is_available",
+          "seller",
+          "prices_unit",
+          "units"
+        ]
+      },
+      "params": [
+        {
+          "name": "productId",
+          "type": "string",
+          "required": true,
+          "description": "Numeric Digiseller / Plati product ID",
+          "pattern": "\\d+"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false
+    }
+  ]
+}
