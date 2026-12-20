@@ -90,19 +90,26 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _site_enabled(name: str, default: bool) -> bool:
+    raw = os.getenv(f"ENABLE_{name.upper()}")
+    if raw is None or raw.strip() == "":
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 def build_sources(
     cfg: Config,
     include_playerok: bool = False,
     api_bridge: Optional[ApiAnythingBridge] = None,
 ) -> List[BaseSource]:
     sources: List[BaseSource] = []
-    if SITES["funpay"]["enabled"]:
+    if _site_enabled("funpay", SITES["funpay"]["enabled"]):
         sources.append(FunPaySource(SITES["funpay"], cfg.REQUEST_DELAY, api_bridge=api_bridge))
-    if SITES["ggsel"]["enabled"]:
+    if _site_enabled("ggsel", SITES["ggsel"]["enabled"]):
         sources.append(GGSelSource(
             SITES["ggsel"], api_key=cfg.GGSEL_API_KEY, delay=cfg.REQUEST_DELAY, api_bridge=api_bridge,
         ))
-    if SITES["playerok"]["enabled"] or include_playerok:
+    if _site_enabled("playerok", SITES["playerok"]["enabled"]) or include_playerok:
         sources.append(PlayerokSource(
             SITES["playerok"],
             cookies=cfg.PLAYEROK_COOKIES,
@@ -110,7 +117,7 @@ def build_sources(
             delay=cfg.REQUEST_DELAY,
             api_bridge=api_bridge,
         ))
-    if SITES["plati"]["enabled"]:
+    if _site_enabled("plati", SITES["plati"]["enabled"]):
         sources.append(PlatiSource(SITES["plati"], cfg.REQUEST_DELAY, api_bridge=api_bridge))
     return sources
 
@@ -391,7 +398,8 @@ def main(argv: Optional[List[str]] = None):
                     for mm in market_alerts:
                         print(f"   {mm.scope}/{mm.kind}: {mm.previous_median:.4f} → "
                               f"{mm.current_median:.4f} ({mm.change_pct:+.1f}%)")
-                    notifier.notify_market_shift(market_alerts)
+                    if cfg.NOTIFY_MARKET_SHIFT:
+                        notifier.notify_market_shift(market_alerts)
 
                 if opportunities:
                     print(f"\n📦 Прошли фильтры: {len(opportunities)} | к отправке: {len(to_report)}")

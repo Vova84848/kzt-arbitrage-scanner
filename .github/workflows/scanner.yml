@@ -54,6 +54,8 @@ jobs:
           ANOMALY_ALERT_SCORE: "65"
           MIN_ROI_PERCENT: "15"
           MIN_PROFIT_RUB: "250"
+          ENABLE_GGSEL: "0"
+          NOTIFY_MARKET_SHIFT: "0"
           NOTIFY_ON_STARTUP: ${{ (github.event_name == 'workflow_dispatch' && inputs.send_startup_ping) && '1' || '0' }}
         run: python bot_run.py --once
 

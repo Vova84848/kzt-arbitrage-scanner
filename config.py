@@ -178,6 +178,7 @@ class Config:
     # an "unverified" flag; confirmed dead (404 / is_available=0) are always dropped.
     STRICT_VERIFICATION: bool = field(default_factory=lambda: _env_bool("STRICT_VERIFICATION", False))
     NOTIFY_ON_STARTUP: bool = field(default_factory=lambda: _env_bool("NOTIFY_ON_STARTUP", False))
+    NOTIFY_MARKET_SHIFT: bool = field(default_factory=lambda: _env_bool("NOTIFY_MARKET_SHIFT", True))
 
     # --- Source health ---
     # Warn via Telegram when a source fails/returns nothing/returns far less

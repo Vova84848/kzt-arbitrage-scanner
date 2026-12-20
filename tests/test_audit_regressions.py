@@ -305,3 +305,15 @@ def test_anomaly_only_gate_silences_ordinary_deals_and_keeps_super_plus():
 
     msg = TelegramNotifier(Config()).format_opportunity(super_plus)
     assert "СУПЕР-АНОМАЛИЯ" in msg
+
+
+def test_env_disables_ggsel_and_market_shift_notifications(monkeypatch):
+    import main as scanner_main
+
+    monkeypatch.setenv("ENABLE_GGSEL", "0")
+    monkeypatch.setenv("NOTIFY_MARKET_SHIFT", "0")
+    cfg = Config()
+    assert cfg.NOTIFY_MARKET_SHIFT is False
+    names = [s.name for s in scanner_main.build_sources(cfg)]
+    assert "ggsel" not in names
+    assert "funpay" in names and "plati" in names
